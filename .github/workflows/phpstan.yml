@@ -7,35 +7,21 @@ on:
 jobs:
   phpstan:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        php: [8.2, 8.1]
-        laravel: [10.*]
-        dependency-version: [prefer-stable]
-        include:
-          - laravel: 10.*
-            testbench: 8.*
-        exclude:
-          - laravel: 10.*
-            php: '8.0'
-    name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.dependency-version }}
+    name: PHPStan
     steps:
       - uses: actions/checkout@v3
       - name: Cache dependencies
         uses: actions/cache@v3
         with:
           path: ~/.composer/cache/files
-          key: dependencies-laravel-${{ matrix.laravel }}-php-${{ matrix.php }}-composer-${{ hashFiles('composer.json') }}
+          key: dependencies-php-8.5-composer-${{ hashFiles('composer.lock') }}
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php }}
-          extensions: mbstring, pdo, pdo_sqlite
+          php-version: '8.5'
+          extensions: mbstring, pdo, pdo_sqlite, intl, zip
           coverage: none
       - name: Install dependencies
-        run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" "filament/support" --no-interaction --no-update
-          composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
+        run: composer install --prefer-dist --no-interaction --no-scripts
       - name: Run PHPStan
         run: ./vendor/bin/phpstan

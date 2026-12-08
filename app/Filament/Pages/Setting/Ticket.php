@@ -2,18 +2,22 @@
 
 namespace App\Filament\Pages\Setting;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\TextInput;
 use App\Models\Priority;
 use App\Models\Setting;
 use App\Models\TicketStatus;
 use App\Settings\TicketSettings;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Pages\SettingsPage;
 use Illuminate\Support\Facades\Gate;
 
 class Ticket extends SettingsPage
 {
-    protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static string $settings = TicketSettings::class;
 
@@ -39,18 +43,18 @@ class Ticket extends SettingsPage
         return Gate::check('viewAny', Setting::class);
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make(__('Ticket'))
+        return $schema
+            ->components([
+                Section::make(__('Ticket'))
                     ->schema([
-                        Forms\Components\Select::make('default_priority')
+                        Select::make('default_priority')
                             ->label(__('Default Priority'))
                             ->options(Priority::all()->pluck('name', 'id'))
                             ->required(),
 
-                        Forms\Components\Select::make('closed_status')
+                        Select::make('closed_status')
                             ->label(__('Closed Status'))
                             ->multiple()
                             ->helperText(__('Statuses indicating that the ticket is closed and can no longer be edited'))
@@ -58,28 +62,28 @@ class Ticket extends SettingsPage
                             ->required(),
                     ]),
 
-                Forms\Components\Section::make(__('Public Ticket Creation'))
+                Section::make(__('Public Ticket Creation'))
                     ->schema([
-                        Forms\Components\Toggle::make('public_ticket_creation_enabled')
+                        Toggle::make('public_ticket_creation_enabled')
                             ->label(__('Enabled'))
                             ->helperText(__('Allow anyone to open a ticket through a public page, without logging in')),
                     ]),
 
-                Forms\Components\Section::make(__('Auto Close'))
+                Section::make(__('Auto Close'))
                     ->schema([
-                        Forms\Components\Toggle::make('autoclose_enabled')
+                        Toggle::make('autoclose_enabled')
                             ->label(__('Enabled'))
                             ->live()
                             ->helperText(__('Automatically close tickets without interactions'))
                             ->required(),
 
-                        Forms\Components\TextInput::make('autoclose_days')
+                        TextInput::make('autoclose_days')
                             ->label(__('Days'))
                             ->helperText(__('Number of days without interaction to close the ticket'))
                             ->visible(fn ($get) => $get('autoclose_enabled'))
                             ->required(),
 
-                        Forms\Components\Select::make('autoclose_from_status')
+                        Select::make('autoclose_from_status')
                             ->label(__('From Status'))
                             ->multiple()
                             ->options(TicketStatus::all()->pluck('name', 'id'))
@@ -87,7 +91,7 @@ class Ticket extends SettingsPage
                             ->visible(fn ($get) => $get('autoclose_enabled'))
                             ->required(),
 
-                        Forms\Components\Select::make('autoclose_to_status')
+                        Select::make('autoclose_to_status')
                             ->label(__('To Status'))
                             ->options(TicketStatus::all()->pluck('name', 'id'))
                             ->helperText(__('Destination status of automatically closed tickets'))

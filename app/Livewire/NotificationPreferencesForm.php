@@ -2,9 +2,9 @@
 
 namespace App\Livewire;
 
-use Filament\Forms\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Joaopaulolndev\FilamentEditProfile\Concerns\HasUser;
 use Joaopaulolndev\FilamentEditProfile\Livewire\BaseProfileForm;
@@ -26,10 +26,10 @@ class NotificationPreferencesForm extends BaseProfileForm
         $this->form->fill($this->user->only(['notify_ticket_created', 'notify_ticket_assigned']));
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make(__('Email notifications'))
                     ->aside()
                     ->description(__('Choose which ticket emails you want to receive.'))

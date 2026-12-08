@@ -7,7 +7,6 @@ use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Rmsramos\Activitylog\Actions\Concerns\ActionContent;
 use Rmsramos\Activitylog\Infolists\Components\TimeLineIconEntry;
-// use Rmsramos\Activitylog\Infolists\Components\TimeLinePropertiesEntry;
 use Rmsramos\Activitylog\Infolists\Components\TimeLineRepeatableEntry;
 use Rmsramos\Activitylog\Infolists\Components\TimeLineTitleEntry;
 
@@ -15,7 +14,7 @@ class ActivityLogTimelineSimpleAction extends Action
 {
     use ActionContent;
 
-    protected ?Closure $modifyProperties;
+    protected ?Closure $modifyProperties = null;
 
     public function modifyProperties(Closure $closure): static
     {
@@ -24,7 +23,8 @@ class ActivityLogTimelineSimpleAction extends Action
         return $this;
     }
 
-    private function getSchema(): array
+    // same as the package schema, but with our TimeLinePropertiesEntry, which supports modifyProperties()
+    protected function getTimelineSchema(): array
     {
         return [
             TimeLineRepeatableEntry::make('activities')

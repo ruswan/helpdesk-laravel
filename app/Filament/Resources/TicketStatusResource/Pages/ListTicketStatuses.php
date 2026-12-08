@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TicketStatusResource\Pages;
 
+use Filament\Actions\CreateAction;
 use App\Filament\Resources\TicketStatusResource;
 use App\Filament\Widgets\TicketStatusesChart;
 use Filament\Actions;
@@ -14,7 +15,7 @@ class ListTicketStatuses extends ListRecords
     protected function getActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 
@@ -25,7 +26,7 @@ class ListTicketStatuses extends ListRecords
         ];
     }
 
-    public function getHeaderWidgetsColumns(): int | array
+    public function getHeaderWidgetsColumns(): int|array
     {
         return 1;
     }

@@ -2,6 +2,25 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\UserResource\Pages\ListUsers;
+use App\Filament\Resources\UserResource\Pages\CreateUser;
+use App\Filament\Resources\UserResource\Pages\ViewUser;
+use App\Filament\Resources\UserResource\Pages\EditUser;
 use App\Livewire\NotificationPreferencesForm;
 use App\Models\User;
 use App\Settings\GeneralSettings;
@@ -9,19 +28,18 @@ use App\Filament\Resources\UserResource\Pages;
 use App\Filament\Resources\UserResource\RelationManagers\TicketsRelationManager;
 use Filament\Forms;
 use Filament\Tables;
-use Filament\Forms\Form;
 use Filament\Tables\Table;
 use Filament\Resources\Resource;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use STS\FilamentImpersonate\Tables\Actions\Impersonate;
+use STS\FilamentImpersonate\Actions\Impersonate;
 
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-users';
 
     public static function getNavigationGroup(): ?string
     {
@@ -33,27 +51,27 @@ class UserResource extends Resource
         return __('User');
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
+        return $schema
+            ->components([
+                TextInput::make('name')
                     ->translateLabel()
                     ->required()
                     ->maxLength(255),
 
-                Forms\Components\TextInput::make('email')
+                TextInput::make('email')
                     ->translateLabel()
                     ->email()
                     ->required()
                     ->maxLength(255),
 
-                Forms\Components\DateTimePicker::make('email_verified_at')
+                DateTimePicker::make('email_verified_at')
                     ->translateLabel()
                     ->native(false)
                     ->displayFormat(app(GeneralSettings::class)->datetime_format),
 
-                Forms\Components\TextInput::make('password')
+                TextInput::make('password')
                     ->translateLabel()
                     ->password()
                     ->dehydrateStateUsing(fn ($state) => Hash::make($state))
@@ -61,29 +79,29 @@ class UserResource extends Resource
                     ->required(fn (string $context): bool => $context === 'create')
                     ->maxLength(255),
 
-                Forms\Components\TextInput::make('identity')
+                TextInput::make('identity')
                     ->translateLabel()
                     ->maxLength(255),
 
-                Forms\Components\TextInput::make('phone')
+                TextInput::make('phone')
                     ->translateLabel()
                     ->tel()
                     ->maxLength(255),
 
-                Forms\Components\Toggle::make('is_active')
+                Toggle::make('is_active')
                     ->translateLabel()
                     ->required(),
 
-                Forms\Components\Grid::make()
+                Grid::make()
                     ->schema([
-                        Forms\Components\Select::make('units')
+                        Select::make('units')
                             ->label(__('Units'))
                             ->multiple()
                             ->relationship(name: 'units', titleAttribute: 'name')
                             ->preload()
                             ->searchable(),
 
-                        Forms\Components\Select::make('roles')
+                        Select::make('roles')
                             ->label(__('Roles'))
                             ->multiple()
                             ->relationship(name: 'roles', titleAttribute: 'name')
@@ -91,7 +109,7 @@ class UserResource extends Resource
                             ->searchable(),
                     ]),
 
-                Forms\Components\Section::make(__('Email notifications'))
+                Section::make(__('Email notifications'))
                     ->schema(NotificationPreferencesForm::getPreferencesSchema())
                     ->columns(2),
             ])
@@ -102,29 +120,29 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->translateLabel(),
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->translateLabel(),
-                Tables\Columns\TextColumn::make('roles.name')
+                TextColumn::make('roles.name')
                     ->translateLabel(),
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->translateLabel()
                     ->boolean(),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
             ])
-            ->actions([
+            ->recordActions([
                 Impersonate::make()
                     ->redirectTo(route('filament.admin.pages.dashboard')),
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])
         ;
     }
@@ -139,10 +157,10 @@ class UserResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListUsers::route('/'),
-            'create' => Pages\CreateUser::route('/create'),
-            'view' => Pages\ViewUser::route('/{record}'),
-            'edit' => Pages\EditUser::route('/{record}/edit'),
+            'index' => ListUsers::route('/'),
+            'create' => CreateUser::route('/create'),
+            'view' => ViewUser::route('/{record}'),
+            'edit' => EditUser::route('/{record}/edit'),
         ];
     }
 

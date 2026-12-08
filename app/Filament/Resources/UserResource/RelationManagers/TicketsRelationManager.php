@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\UserResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\ViewAction;
 use App\Models\Ticket;
 use App\Settings\GeneralSettings;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Tables\Table;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -20,11 +23,11 @@ class TicketsRelationManager extends RelationManager
         return __('Tickets');
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('title')
+        return $schema
+            ->components([
+                TextInput::make('title')
                     ->translateLabel()
                     ->required()
                     ->maxLength(255),
@@ -38,19 +41,19 @@ class TicketsRelationManager extends RelationManager
             ->modelLabel(__('Ticket'))
             ->recordTitleAttribute('title')
             ->columns([
-                Tables\Columns\TextColumn::make('title')
+                TextColumn::make('title')
                     ->translateLabel()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime(app(GeneralSettings::class)->datetime_format)
                     ->translateLabel()
                     ->sortable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('category.name')
+                TextColumn::make('category.name')
                     ->label(__('Category'))
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('ticketStatus.name')
+                TextColumn::make('ticketStatus.name')
                     ->label(__('Status'))
                     ->sortable(),
             ])
@@ -58,11 +61,11 @@ class TicketsRelationManager extends RelationManager
             ])
             ->headerActions([
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ViewAction::make()
                     ->url(fn (Ticket $record): string => route('filament.admin.resources.tickets.view', $record)),
             ])
-            ->bulkActions([
+            ->toolbarActions([
             ])
         ;
     }

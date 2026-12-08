@@ -2,18 +2,21 @@
 
 namespace App\Filament\Pages\Setting;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
 use App\Models\Priority;
 use App\Models\Setting;
 use App\Models\TicketStatus;
 use App\Settings\MailSettings;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Pages\SettingsPage;
 use Illuminate\Support\Facades\Gate;
 
 class Mail extends SettingsPage
 {
-    protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static string $settings = MailSettings::class;
 
@@ -39,21 +42,21 @@ class Mail extends SettingsPage
         return Gate::check('viewAny', Setting::class);
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make(__('Mail'))
+        return $schema
+            ->components([
+                Section::make(__('Mail'))
                     ->schema([
-                        Forms\Components\TextInput::make('from_name')
+                        TextInput::make('from_name')
                             ->translateLabel()
                             ->required(),
 
-                        Forms\Components\TextInput::make('from_address')
+                        TextInput::make('from_address')
                             ->translateLabel()
                             ->required(),
 
-                        Forms\Components\Select::make('mailer')
+                        Select::make('mailer')
                             ->translateLabel()
                             ->options([
                                 'log' => 'Log',
@@ -64,29 +67,29 @@ class Mail extends SettingsPage
                             ->required(),
                     ]),
 
-                Forms\Components\Section::make(__('SMTP'))
+                Section::make(__('SMTP'))
                     ->schema([
-                        Forms\Components\TextInput::make('smtp_host')
+                        TextInput::make('smtp_host')
                             ->label(__('Host'))
                             ->required(),
 
-                        Forms\Components\TextInput::make('smtp_port')
+                        TextInput::make('smtp_port')
                             ->label(__('Port'))
                             ->required(),
 
-                        Forms\Components\TextInput::make('smtp_username')
+                        TextInput::make('smtp_username')
                             ->label(__('Username'))
                             ->required(),
 
-                        Forms\Components\TextInput::make('smtp_password')
+                        TextInput::make('smtp_password')
                             ->label(__('Password'))
                             ->required(),
 
-                        Forms\Components\TextInput::make('smtp_localdomain')
+                        TextInput::make('smtp_localdomain')
                             ->label(__('Local Domain'))
                             ->required(),
 
-                        Forms\Components\Select::make('smtp_scheme')
+                        Select::make('smtp_scheme')
                             ->label(__('Schema'))
                             ->options([
                                 'smtp' => 'smtp',
@@ -96,9 +99,9 @@ class Mail extends SettingsPage
                     ])
                     ->visible(fn ($get) => $get('mailer') == 'smtp'),
 
-                Forms\Components\Section::make(__('Sendmail'))
+                Section::make(__('Sendmail'))
                     ->schema([
-                        Forms\Components\TextInput::make('sendmail_path')
+                        TextInput::make('sendmail_path')
                             ->label(__('Path'))
                             ->required(),
                     ])

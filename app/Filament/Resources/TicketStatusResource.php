@@ -2,11 +2,19 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ColorColumn;
+use App\Filament\Resources\TicketStatusResource\Pages\ListTicketStatuses;
+use App\Filament\Resources\TicketStatusResource\Pages\CreateTicketStatus;
+use App\Filament\Resources\TicketStatusResource\Pages\ViewTicketStatus;
+use App\Filament\Resources\TicketStatusResource\Pages\EditTicketStatus;
 use App\Filament\Resources\TicketStatusResource\Pages;
 use App\Filament\Resources\TicketStatusResource\RelationManagers\TicketsRelationManager;
 use App\Models\TicketStatus;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables\Table;
 use Filament\Tables;
@@ -17,7 +25,7 @@ class TicketStatusResource extends Resource
 {
     protected static ?string $model = TicketStatus::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?int $navigationSort = 4;
 
@@ -31,16 +39,16 @@ class TicketStatusResource extends Resource
         return self::getModelLabel();
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
+        return $schema
+            ->components([
+                TextInput::make('name')
                     ->translateLabel()
                     ->required()
                     ->maxLength(255),
 
-                Forms\Components\ColorPicker::make('color')
+                ColorPicker::make('color')
                     ->translateLabel(),
             ]);
     }
@@ -49,24 +57,24 @@ class TicketStatusResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('id')
+                TextColumn::make('id')
                     ->label('#'),
 
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->translateLabel()
                     ->searchable(),
 
-                Tables\Columns\ColorColumn::make('color')
+                ColorColumn::make('color')
                     ->translateLabel(),
 
-                Tables\Columns\TextColumn::make('tickets_count')
+                TextColumn::make('tickets_count')
                     ->counts('tickets')
                     ->label(__('Tickets Total'))
                     ->sortable(),
             ])
             ->filters([])
-            ->actions([])
-            ->bulkActions([]);
+            ->recordActions([])
+            ->toolbarActions([]);
     }
 
     public static function getRelations(): array
@@ -79,10 +87,10 @@ class TicketStatusResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListTicketStatuses::route('/'),
-            'create' => Pages\CreateTicketStatus::route('/create'),
-            'view' => Pages\ViewTicketStatus::route('/{record}'),
-            'edit' => Pages\EditTicketStatus::route('/{record}/edit'),
+            'index' => ListTicketStatuses::route('/'),
+            'create' => CreateTicketStatus::route('/create'),
+            'view' => ViewTicketStatus::route('/{record}'),
+            'edit' => EditTicketStatus::route('/{record}/edit'),
         ];
     }
 

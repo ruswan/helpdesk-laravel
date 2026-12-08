@@ -2,6 +2,13 @@
 
 namespace App\Filament\Resources\TicketResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\FileUpload;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
 use App\Filament\Resources\TicketResource;
 use App\Models\Comment;
 use App\Models\Ticket;
@@ -10,16 +17,15 @@ use App\Models\User;
 use App\Settings\GeneralSettings;
 use App\Settings\TicketSettings;
 use Filament\Forms;
-use Filament\Forms\Components\Section;
 use Filament\Notifications\Actions\Action;
 use Filament\Notifications\Notification;
-use Filament\Forms\Form;
 use Filament\Tables\Table;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component as Livewire;
@@ -40,17 +46,17 @@ class CommentsRelationManager extends RelationManager
         return false;
     }
 
-    protected function canCreate(): bool
+    protected function getCreateAuthorizationResponse(): Response
     {
-        return Gate::allows('create', [$this->getTable()->getModel(), $this->ownerRecord]);
+        return Gate::inspect('create', [$this->getTable()->getModel(), $this->ownerRecord]);
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make()->schema([
-                    Forms\Components\Select::make('ticket_statuses_id')
+                    Select::make('ticket_statuses_id')
                         ->label(__('Change Status'))
                         ->options(TicketStatus::all()->pluck('name', 'id'))
                         ->searchable()
@@ -62,11 +68,11 @@ class CommentsRelationManager extends RelationManager
                                 ->hasAnyRole(['Super Admin', 'Admin Unit', 'Staff Unit']),
                         ),
 
-                    Forms\Components\RichEditor::make('comment')
+                    RichEditor::make('comment')
                         ->translateLabel()
                         ->required(),
 
-                    Forms\Components\FileUpload::make('attachments')
+                    FileUpload::make('attachments')
                         ->translateLabel()
                         ->directory('comment-attachments/' . date('m-y'))
                         ->maxSize(2000)
@@ -98,14 +104,14 @@ class CommentsRelationManager extends RelationManager
             ])
             ->filters([])
             ->headerActions([
-                Tables\Actions\Action::make('refresh')
+                \Filament\Actions\Action::make('refresh')
                     ->translateLabel()
                     ->outlined()
                     ->dispatchSelf('refreshComments'),
 
-                Tables\Actions\CreateAction::make()
+                CreateAction::make()
                     ->label(__('Add Comment'))
-                    ->mutateFormDataUsing(function (array $data, Livewire $livewire): array {
+                    ->mutateDataUsing(function (array $data, Livewire $livewire): array {
                         $data['user_id'] = auth()->id();
                         
 
@@ -121,8 +127,8 @@ class CommentsRelationManager extends RelationManager
                         $livewire->dispatch('refreshTicketFormView');
                     }),
             ])
-            ->actions([
-                Tables\Actions\Action::make('attachment')
+            ->recordActions([
+                \Filament\Actions\Action::make('attachment')
                     ->translateLabel()
                     // ->action(function ($record) {
                     //     return response()->download('storage/' . $record->attachments);
@@ -133,9 +139,9 @@ class CommentsRelationManager extends RelationManager
                     )
                     ->hidden(fn ($record) => $record->attachments == ''),
 
-                Tables\Actions\EditAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([])
+            ->toolbarActions([])
             ->paginated(false);
     }
 }

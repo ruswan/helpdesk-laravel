@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Widgets\AccountWidget;
 use App\Filament\Resources\TicketResource;
 use App\Livewire\NotificationPreferencesForm;
 use App\Settings\AccountSettings;
@@ -49,6 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->userMenuItems([
                 'profile' => MenuItem::make()
                     ->label(fn() => auth()->user()->name)
@@ -106,13 +108,11 @@ class AdminPanelProvider extends PanelProvider
                     ),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            // App\Filament\Pages\Dashboard is discovered here and replaces Filament's default dashboard
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
-            ->pages([
-                Pages\Dashboard::class,
-            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                Widgets\AccountWidget::class,
+                AccountWidget::class,
             ])
             ->databaseNotifications()
             ->middleware([
@@ -166,7 +166,7 @@ class AdminPanelProvider extends PanelProvider
             $providers[] = Provider::make('google')
                 ->label('Google')
                 ->icon('fab-google')
-                ->color(Color::hex('#4285f4'))
+                ->color(Color::generateV3Palette('#4285f4'))
                 ->outlined(false)
                 ->stateless($accountSettings->auth_google_stateless)
                 ->scopes($accountSettings->auth_google_scopes ?? []);
@@ -175,7 +175,7 @@ class AdminPanelProvider extends PanelProvider
         if ($accountSettings->auth_oauth0_enabled) {
             $providers[] = Provider::make('auth0')
                 ->label($accountSettings->auth_oauth0_title)
-                ->color(Color::hex($accountSettings->auth_oauth0_color))
+                ->color(Color::generateV3Palette($accountSettings->auth_oauth0_color))
                 ->outlined(false)
                 ->stateless($accountSettings->auth_oauth0_stateless)
                 ->scopes($accountSettings->auth_oauth0_scopes)
@@ -185,7 +185,7 @@ class AdminPanelProvider extends PanelProvider
         if ($accountSettings->auth_laravelpassport_enabled) {
             $providers[] = Provider::make('laravelpassport')
                 ->label($accountSettings->auth_laravelpassport_title)
-                ->color(Color::hex($accountSettings->auth_laravelpassport_color))
+                ->color(Color::generateV3Palette($accountSettings->auth_laravelpassport_color))
                 ->outlined(false)
                 ->stateless($accountSettings->auth_laravelpassport_stateless)
                 ->scopes($accountSettings->auth_laravelpassport_scopes ?? [])

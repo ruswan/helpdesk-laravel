@@ -2,8 +2,13 @@
 
 namespace App\Filament\Resources\UnitResource\RelationManagers;
 
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\AssociateAction;
+use Filament\Actions\DissociateAction;
+use Filament\Actions\DissociateBulkAction;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Tables\Table;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -18,11 +23,11 @@ class UsersRelationManager extends RelationManager
         return __('Users');
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
+        return $schema
+            ->components([
+                TextInput::make('name')
                     ->translateLabel()
                     ->required()
                     ->maxLength(255),
@@ -36,22 +41,22 @@ class UsersRelationManager extends RelationManager
             ->modelLabel(__('User'))
             ->recordTitleAttribute('name')
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->translateLabel(),
-                Tables\Columns\TextColumn::make('roles.name')
+                TextColumn::make('roles.name')
                     ->translateLabel(),
             ])
             ->filters([
             ])
             ->headerActions([
-                Tables\Actions\AssociateAction::make()
+                AssociateAction::make()
                     ->recordSelectSearchColumns(['name', 'email']),
             ])
-            ->actions([
-                Tables\Actions\DissociateAction::make(),
+            ->recordActions([
+                DissociateAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\DissociateBulkAction::make(),
+            ->toolbarActions([
+                DissociateBulkAction::make(),
             ])
         ;
     }

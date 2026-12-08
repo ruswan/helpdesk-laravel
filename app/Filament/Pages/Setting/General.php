@@ -2,16 +2,21 @@
 
 namespace App\Filament\Pages\Setting;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use DateTimeZone;
 use App\Models\Setting;
 use App\Settings\GeneralSettings;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Pages\SettingsPage;
 use Illuminate\Support\Facades\Gate;
 
 class General extends SettingsPage
 {
-    protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static string $settings = GeneralSettings::class;
 
@@ -37,52 +42,52 @@ class General extends SettingsPage
         return Gate::check('viewAny', Setting::class);
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make(__('General'))
+        return $schema
+            ->components([
+                Section::make(__('General'))
                     ->schema([
-                        Forms\Components\TextInput::make('site_title')
+                        TextInput::make('site_title')
                             ->translateLabel()
                             ->helperText(__('Title of site. Used as page title'))
                             ->required(),
 
-                        Forms\Components\FileUpload::make('site_logo_image')
+                        FileUpload::make('site_logo_image')
                             ->translateLabel()
                             ->image()
                             ->imageEditor(),
 
-                        Forms\Components\TextInput::make('site_logo_height')
+                        TextInput::make('site_logo_height')
                             ->translateLabel()
                             ->helperText(__('Website logo image height (e.g. 3rem, 50px, ...)')),
 
-                        Forms\Components\FileUpload::make('site_favicon_image')
+                        FileUpload::make('site_favicon_image')
                             ->image()
                             ->imageEditor(),
 
-                        Forms\Components\TextInput::make('site_url')
+                        TextInput::make('site_url')
                             ->label(__('Site URL'))
                             ->helperText(__('Publicly accessible URL of this site'))
                             ->required(),
 
-                        Forms\Components\Select::make('site_timezone')
+                        Select::make('site_timezone')
                             ->label(__('Timezone'))
                             ->helperText(__('Set the local server timezone for date display'))
-                            ->options(collect(\DateTimeZone::listIdentifiers(\DateTimeZone::ALL))->mapWithKeys(fn($item) => [$item => $item]))
+                            ->options(collect(DateTimeZone::listIdentifiers(DateTimeZone::ALL))->mapWithKeys(fn($item) => [$item => $item]))
                             ->required(),
 
-                        Forms\Components\Select::make('site_locale')
+                        Select::make('site_locale')
                             ->label(__('Locale'))
                             ->options(collect(config('filament-language-switch.locales'))->map(fn($item) => $item['name']))
                             ->required(),
 
-                        Forms\Components\TextInput::make('date_format')
+                        TextInput::make('date_format')
                             ->translateLabel()
                             ->helperText('https://www.php.net/manual/en/datetime.format.php')
                             ->required(),
 
-                        Forms\Components\TextInput::make('datetime_format')
+                        TextInput::make('datetime_format')
                             ->translateLabel()
                             ->helperText('https://www.php.net/manual/en/datetime.format.php')
                             ->required(),

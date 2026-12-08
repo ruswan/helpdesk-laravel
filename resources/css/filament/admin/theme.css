@@ -1,0 +1,12 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/livewire/**/*';
+
+/* Plugin views live in vendor/, so Tailwind v4 must be told to scan them */
+@source '../../../../vendor/rmsramos/activitylog/resources/**/*';
+@source '../../../../vendor/bezhansalleh/filament-language-switch/resources/**/*';
+@source '../../../../vendor/dutchcodingcompany/filament-socialite/resources/**/*';
+@source '../../../../vendor/leandrocfe/filament-apex-charts/resources/**/*';
+@source '../../../../vendor/joaopaulolndev/filament-edit-profile/resources/**/*';

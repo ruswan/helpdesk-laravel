@@ -2,6 +2,28 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Toggle;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\TicketResource\Pages\ListTickets;
+use App\Filament\Resources\TicketResource\Pages\CreateTicket;
+use App\Filament\Resources\TicketResource\Pages\ViewTicket;
+use App\Filament\Resources\TicketResource\Pages\EditTicket;
 use App\Filament\Resources\TicketResource\Pages;
 use App\Filament\Resources\TicketResource\RelationManagers\CommentsRelationManager;
 use App\Models\Priority;
@@ -16,8 +38,6 @@ use Filament\Facades\Filament;
 use Filament\Forms;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Alignment;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables\Table;
 use Filament\Tables;
@@ -28,7 +48,7 @@ class TicketResource extends Resource
 {
     protected static ?string $model = Ticket::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-ticket';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-ticket';
 
     protected static ?int $navigationSort = 3;
 
@@ -48,12 +68,12 @@ class TicketResource extends Resource
         return $navigationsItems;
     }
     
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Section::make()->schema([
-                    Forms\Components\Select::make('units')
+                    Select::make('units')
                         ->label(__('Units'))
                         ->default(auth()->user()->units->pluck('id')->toArray())
                         ->multiple()
@@ -92,7 +112,7 @@ class TicketResource extends Resource
                         })
                         ->reactive(),
 
-                    Forms\Components\Select::make('category_id')
+                    Select::make('category_id')
                         ->label(__('Category'))
                         ->options(function (callable $get, callable $set) {
                             return Category::whereHas('units', function($query) use ($get) {
@@ -102,7 +122,7 @@ class TicketResource extends Resource
                         ->searchable()
                         ->required(),
 
-                    Forms\Components\TextInput::make('title')
+                    TextInput::make('title')
                         ->label(__('Title'))
                         ->required()
                         ->maxLength(255)
@@ -110,7 +130,7 @@ class TicketResource extends Resource
                             'sm' => 2,
                         ]),
 
-                    Forms\Components\RichEditor::make('description')
+                    RichEditor::make('description')
                         ->label(__('Description'))
                         ->required()
                         ->maxLength(65535)
@@ -122,14 +142,14 @@ class TicketResource extends Resource
                 ])->columnSpan(2),
 
                 Section::make()->schema([
-                    Forms\Components\Select::make('priority_id')
+                    Select::make('priority_id')
                         ->label(__('Priority'))
                         ->options(Priority::all()->pluck('name', 'id'))
                         ->default(app(TicketSettings::class)->default_priority)
                         ->searchable()
                         ->required(),
 
-                    Forms\Components\Select::make('ticket_statuses_id')
+                    Select::make('ticket_statuses_id')
                         ->label(__('Status'))
                         ->options(TicketStatus::all()->pluck('name', 'id'))
                         ->searchable()
@@ -141,7 +161,7 @@ class TicketResource extends Resource
                                 ->hasAnyRole(['Super Admin', 'Admin Unit', 'Staff Unit']),
                         ),
 
-                    Forms\Components\Placeholder::make('status')
+                    Placeholder::make('status')
                         ->label(__('Status'))
                         ->hiddenOn(['create', 'edit'])
                         ->content(fn (
@@ -153,7 +173,7 @@ class TicketResource extends Resource
                                 ->hasAnyRole(['Super Admin', 'Admin Unit', 'Staff Unit']),
                         ),
 
-                    Forms\Components\Select::make('responsible_id')
+                    Select::make('responsible_id')
                         ->label(__('Responsible'))
                         ->options(function (callable $get, ?Ticket $record) {
                             return User::whereHas('units', function (Builder $query) use ($get) {
@@ -175,7 +195,7 @@ class TicketResource extends Resource
                                 ->hasAnyRole(['Super Admin', 'Admin Unit']),
                         ),
 
-                    Forms\Components\Toggle::make('internal')
+                    Toggle::make('internal')
                         ->translateLabel()
                         ->required()
                         ->hidden(
@@ -184,19 +204,19 @@ class TicketResource extends Resource
                                 ->hasAnyRole(['Super Admin']),
                         ),
 
-                    Forms\Components\Placeholder::make('owner_id')
+                    Placeholder::make('owner_id')
                         ->label(__('Owner'))
                         ->content(fn (
                             ?Ticket $record,
                         ): string => $record ? $record->owner->name : '-'),
 
-                    Forms\Components\Placeholder::make('created_at')
+                    Placeholder::make('created_at')
                         ->translateLabel()
                         ->content(fn (
                             ?Ticket $record,
                         ): string => $record ? $record->created_at->diffForHumans() : '-'),
 
-                    Forms\Components\Placeholder::make('updated_at')
+                    Placeholder::make('updated_at')
                         ->translateLabel()
                         ->content(fn (
                             ?Ticket $record,
@@ -209,21 +229,21 @@ class TicketResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('ticketStatus.name')
+                TextColumn::make('ticketStatus.name')
                     ->label(__('Status'))
                     ->sortable()
                     ->badge()
                     ->alignment(Alignment::Center)
                     ->color(function(Ticket $ticket) {
-                        return $ticket->ticketStatus->color ? Color::hex($ticket->ticketStatus->color) : 'gray';
+                        return $ticket->ticketStatus->color ? Color::generateV3Palette($ticket->ticketStatus->color) : 'gray';
                     }),
 
-                Tables\Columns\TextColumn::make('title')
+                TextColumn::make('title')
                     ->translateLabel()
                     ->sortable()
                     ->limit(40)
                     ->grow()
-                    ->tooltip(function (Tables\Columns\TextColumn $column): ?string {
+                    ->tooltip(function (TextColumn $column): ?string {
                         $state = $column->getState();
 
                         if (strlen($state) <= $column->getCharacterLimit()) {
@@ -238,42 +258,42 @@ class TicketResource extends Resource
                     })
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('category.name')
+                TextColumn::make('category.name')
                     ->searchable()
                     ->label(__('Category'))
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('comments_count')
+                TextColumn::make('comments_count')
                     ->label(__('Comments'))
                     ->counts('comments')
                     ->alignment(Alignment::Center)
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('owner.name')
+                TextColumn::make('owner.name')
                     ->searchable()
                     ->label(__('Owner'))
                     ->toggleable(isToggledHiddenByDefault: true),
                     
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime(app(GeneralSettings::class)->datetime_format)
                     ->translateLabel()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\Filter::make('only_my_tickets')
+                Filter::make('only_my_tickets')
                     ->translateLabel()
                     ->toggle()
                     ->query(function (Builder $query): Builder {
                         return $query->where('owner_id', auth()->user()->id);
                     }),
 
-                Tables\Filters\SelectFilter::make('owner')
+                SelectFilter::make('owner')
                     ->translateLabel()
                     ->visible(auth()->user()->roles->isNotEmpty())
                     ->relationship('owner', 'name'),
 
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->translateLabel()
                     ->default('unclosed')
                     ->options(fn (): array => ['unclosed' => __('Unclosed')] + TicketStatus::query()->pluck('name', 'id')->all())
@@ -287,33 +307,33 @@ class TicketResource extends Resource
                         }
                     }),
 
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ViewAction::make()
                     ->label('')
                     ->size('lg')
                     ->tooltip(__('filament-actions::view.single.label')),
 
-                Tables\Actions\EditAction::make()
+                EditAction::make()
                     ->label('')
                     ->size('lg')
                     ->tooltip(__('filament-actions::edit.single.label')),
 
-                Tables\Actions\DeleteAction::make()
+                DeleteAction::make()
                     ->label('')
                     ->size('lg')
                     ->tooltip(__('filament-actions::delete.single.label')),
 
-                Tables\Actions\RestoreAction::make()
+                RestoreAction::make()
                     ->label('')
                     ->size('lg')
                     ->tooltip(__('filament-actions::restore.single.label')),
             ])
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->toolbarActions([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])
             ->defaultSort('updated_at', 'desc');
     }
@@ -328,10 +348,10 @@ class TicketResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListTickets::route('/'),
-            'create' => Pages\CreateTicket::route('/create'),
-            'view' => Pages\ViewTicket::route('/{record}'),
-            'edit' => Pages\EditTicket::route('/{record}/edit'),
+            'index' => ListTickets::route('/'),
+            'create' => CreateTicket::route('/create'),
+            'view' => ViewTicket::route('/{record}'),
+            'edit' => EditTicket::route('/{record}/edit'),
         ];
     }
 

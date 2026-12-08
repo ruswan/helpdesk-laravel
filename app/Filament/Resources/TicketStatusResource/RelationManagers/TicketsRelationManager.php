@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\TicketStatusResource\RelationManagers;
 
+use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\ViewAction;
 use App\Models\Ticket;
 use App\Settings\GeneralSettings;
 use Filament\Tables\Table;
@@ -18,28 +20,28 @@ class TicketsRelationManager extends RelationManager
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')
+                TextColumn::make('title')
                     ->translateLabel()
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime(app(GeneralSettings::class)->datetime_format)
                     ->translateLabel()
                     ->sortable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('category.name')
+                TextColumn::make('category.name')
                     ->searchable()
                     ->label(__('Category'))
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('ticketStatus.name')
+                TextColumn::make('ticketStatus.name')
                     ->label('Status')
                     ->sortable(),
             ])
             ->filters([])
             ->headerActions([])
-            ->actions([
-                Tables\Actions\ViewAction::make()
+            ->recordActions([
+                ViewAction::make()
                     ->url(fn (Ticket $record): string => route('filament.admin.resources.tickets.view', $record)),
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 }

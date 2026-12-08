@@ -124,7 +124,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
      */
     public function canAccessPanel(\Filament\Panel $panel): bool
     {
-        return auth()->user()->is_active && ! auth()->user()->is_guest;
+        return $this->is_active && ! $this->is_guest;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\UnitResource\Pages;
 
+use Filament\Actions\EditAction;
 use App\Filament\Resources\UnitResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
@@ -13,7 +14,7 @@ class ViewUnit extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\EditAction::make(),
+            EditAction::make(),
         ];
     }
 }

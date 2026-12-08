@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TicketResource\Pages;
 
+use Filament\Actions\EditAction;
 use App\Filament\Resources\TicketResource;
 use App\Support\Activitylog\ActivityLogTimelineSimpleAction;
 use Filament\Actions;
@@ -70,7 +71,7 @@ class ViewTicket extends ViewRecord
                     return $newProperties;
                 }),
 
-            Actions\EditAction::make(),
+            EditAction::make(),
         ];
     }
 }
